@@ -1,0 +1,38 @@
+[project]
+name = "legalrag"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [          # needed by every command
+    "pyyaml",
+    "typer",
+]
+
+[project.optional-dependencies]
+# ingest stages
+acquire  = []             # standard library + core only
+extract  = ["pymupdf", "pdfplumber"]   # two extractors to compare in Stage 0
+ocr      = ["pytesseract", "pillow"]   # Tesseract itself is installed separately
+parse    = []
+validate = []
+ingest   = ["tunisian-legal-rag[acquire,extract,ocr,parse,validate]"]
+
+# indexing
+bm25     = ["rank-bm25"]  # not needed if you choose SQLite FTS5
+vectors  = ["sentence-transformers"]   # add your vector store once chosen
+index    = ["tunisian-legal-rag[bm25,vectors]"]
+
+# answering
+llm      = ["anthropic", "ollama"]
+query    = ["tunisian-legal-rag[index,llm]"]
+
+dev      = ["pytest"]
+all      = ["tunisian-legal-rag[ingest,query,dev]"]
+
+[project.scripts]
+legalrag = "legalrag.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

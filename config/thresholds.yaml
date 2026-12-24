@@ -1,0 +1,11 @@
+retrieval:
+  bm25_k: 30
+  vector_k: 30
+  rerank_in: 30
+  rerank_out: 5
+  rrf_k: 60
+abstain:
+  min_rerank_score: 0.0   # tune on eval set
+expand:
+  neighbors: 1
+  follow_xrefs: true

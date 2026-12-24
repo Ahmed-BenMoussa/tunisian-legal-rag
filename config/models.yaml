@@ -1,0 +1,8 @@
+embedder:
+  name: ""               # e.g. a multilingual sentence-transformers model. Benchmark on eval set.
+  dim: null
+reranker:
+  name: ""
+llm:
+  backend: anthropic     # anthropic | ollama
+  model: ""

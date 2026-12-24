@@ -1,0 +1,19 @@
+# One entry per language. Code reads patterns from here, never hardcodes them.
+active: [ar]          # change to [fr] or [ar, fr]
+languages:
+  ar:
+    article_markers: ["الفصل"]          # TODO: add ordinal forms (الفصل الأول)
+    bis_suffixes: ["مكرر", "ثالثا", "رابعا"]
+    normalize:
+      strip_diacritics: true
+      strip_tatweel: true
+      unify_alef: true
+    is_rtl: true
+  fr:
+    article_markers: ["Article"]
+    bis_suffixes: ["bis", "ter", "quater"]
+    ordinal_first: ["premier", "1er"]
+    normalize:
+      fold_accents: true
+      lowercase: true
+    is_rtl: false

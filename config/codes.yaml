@@ -1,0 +1,26 @@
+# Corpus scope. Start with 3 codes.
+codes:
+  - id: personal_status
+    name_ar: مجلة الأحوال الشخصية
+    name_fr: Code du statut personnel
+    language: ar
+    source_url: "https://www.justice.gov.tn/fileadmin/medias/references_juridiques/codes_juridiques/StatutpersonnelArabe.pdf"        # fill in
+    local_file: data/raw/StatutpersonnelArabe.pdf
+    version_date: ""      # fill in
+    is_authentic: true
+  - id: labour
+    name_ar: مجلة الشغل
+    name_fr: Code du travail
+    language: ar
+    source_url: "https://www.justice.gov.tn/fileadmin/medias/references_juridiques/codes_juridiques/travailArabe.pdf"
+    local_file: data/raw/travailArabe.pdf
+    version_date: ""
+    is_authentic: true
+  - id: child_protection
+    name_ar: مجلة حماية الطفل
+    name_fr: Code de la protection de l'enfant
+    language: ar
+    source_url: "https://www.justice.gov.tn/fileadmin/medias/references_juridiques/codes_juridiques/EnfantArabe.pdf"
+    local_file: data/raw/EnfantArabe.pdf
+    version_date: ""
+    is_authentic: true
