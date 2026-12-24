@@ -1,11 +1,20 @@
+
 """Typer CLI: legalrag ingest|index|search|ask."""
+
+import logging
 
 import typer
 app = typer.Typer(help="Tunisian legal RAG")
 
 @app.command()
-def ingest(stage: str = "all"):
+def ingest(stage: str = typer.Argument("all")):
     """Run ingestion stage: acquire|extract|parse|validate|all."""
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    if stage == "acquire":
+        from legalrag.ingest.acquire import acquire
+        if not acquire():
+            raise typer.Exit(code=1)
+        return
     raise NotImplementedError
 
 @app.command()
