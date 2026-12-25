@@ -1,1 +1,4 @@
 code_id,language,local_file,source_url,sha256,size_bytes,acquired_at,method
+personal_status,ar,StatutpersonnelArabe.pdf,https://www.justice.gov.tn/fileadmin/medias/references_juridiques/codes_juridiques/StatutpersonnelArabe.pdf,42b97d7bd070d9f544909106107383bb3d4845e912713cd1b3c96f9f21f1dc47,1325245,2026-12-24T15:44:53+00:00,manual
+labour,ar,travailArabe.pdf,https://www.justice.gov.tn/fileadmin/medias/references_juridiques/codes_juridiques/travailArabe.pdf,4fdbf0d8635925049cb3bfcc6db8266f8ced5e053072fbddf99c09907c952b52,1495999,2026-12-24T15:44:53+00:00,manual
+child_protection,ar,EnfantArabe.pdf,https://www.justice.gov.tn/fileadmin/medias/references_juridiques/codes_juridiques/EnfantArabe.pdf,4705ba70c3eba0ef0a00ee697c1cc1239d331e7b9ab95a9ba8ce6bfbba435837,1239289,2026-12-24T15:44:53+00:00,manual

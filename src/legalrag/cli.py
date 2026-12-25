@@ -7,7 +7,7 @@ import typer
 app = typer.Typer(help="Tunisian legal RAG")
 
 @app.command()
-def ingest(stage: str = typer.Argument("all")):
+def ingest(stage: str = typer.Argument("all"), ocr_lang: str = ""):
     """Run ingestion stage: acquire|extract|parse|validate|all."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     if stage == "acquire":
@@ -15,6 +15,13 @@ def ingest(stage: str = typer.Argument("all")):
         if not acquire():
             raise typer.Exit(code=1)
         return
+
+    if stage == "extract":
+        from legalrag.ingest.extract import extract
+        if not extract(ocr_lang):
+            raise typer.Exit(code=1)
+        return
+    
     raise NotImplementedError
 
 @app.command()

@@ -10,7 +10,7 @@ dependencies = [          # needed by every command
 [project.optional-dependencies]
 # ingest stages
 acquire  = []             # standard library + core only
-extract  = ["pymupdf", "pdfplumber"]   # two extractors to compare in Stage 0
+extract  = ["pymupdf", "pdfplumber", "qalam==0.1.3"]   # two extractors to compare in Stage 0
 ocr      = ["pytesseract", "pillow"]   # Tesseract itself is installed separately
 parse    = []
 validate = []
