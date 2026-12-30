@@ -1,0 +1,29 @@
+# Group 1: structural headings. There are NO fixed levels: the hierarchy follows
+# the order in which the headings appear in each document.
+# Group 2 (الفصل, المادة) is `article_markers` in languages.yaml.
+#
+# Words in the same inner list are the same kind of heading (spelling variants).
+# A keyword counts only at the start of a line.
+default:
+  max_length: 60            # longer lines never start a heading
+  # true:  a new heading replaces the last one of its kind and keeps its parents.
+  # false: after an article, a new heading discards all earlier headings.
+  keep_parents: true
+  group1:
+    - ["الكتاب"]
+    - ["العنوان"]
+    - ["الجزء"]
+    - ["الباب", "باب"]
+    - ["القسم", "قسم"]
+    - ["الفرع"]
+    - ["المسألة"]
+    - ["في", "فى", "فيما"]
+    - ["أحكام", "احكام"]
+  # Common words: a heading only if an article or another heading follows.
+  weak_keywords: ["في", "فى", "فيما", "أحكام", "احكام", "المسألة"]
+
+# Per code (the id in codes.yaml): any key written here replaces the default.
+codes:
+  personal_status: {}
+  labour: {}
+  child_protection: {}

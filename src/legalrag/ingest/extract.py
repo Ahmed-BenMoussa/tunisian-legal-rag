@@ -5,7 +5,6 @@ Run: python -m legalrag.ingest.extract [ocr_lang]
 """
 from __future__ import annotations
 
-import csv
 import logging
 import sys
 import time
@@ -14,12 +13,14 @@ from pathlib import Path
 import pdfplumber
 import pymupdf
 
+from legalrag.config import (EXTRACT_DIR, RAW_DIR, language_settings,
+                             read_manifest)
+
 log = logging.getLogger(__name__)
 
-ROOT = Path(__file__).resolve().parents[3]
 MIN_TEXT_CHARS = 50   # fewer non-space characters: treat the page as having no text layer
 SAMPLE_LINES = 20
-OCR_DPI = 300
+OCR_DPI = 200  # 300 dpi made Tesseract drop whole lines on these PDFs
 LOW_CONFIDENCE = 75  # Tesseract word confidence (0-100) below which a page needs review
 WATERMARK = b"Imprimerie"  # text identifying the stamp drawn across each page
 
@@ -91,6 +92,8 @@ def stats(pages: list[str]) -> dict:
 
 def write_pages(folder: Path, pages: dict[int, str]) -> None:
     folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob("page_*.txt"):  # a shorter PDF must not leave stale pages
+        old.unlink()
     for number, text in pages.items():
         (folder / f"page_{number:04d}.txt").write_text(text, encoding="utf-8")
 
@@ -118,7 +121,7 @@ def verdict(result: dict, lang: str) -> str:
 
 def analyse(results: dict[str, dict], lang: str) -> list[str]:
     if lang != "ara":
-        return ["- No automatic verdict: run with `--ocr-lang ara` for Arabic documents."]
+        return ["- No automatic verdict for this language."]
     good = [n for n, r in results.items() if verdict(r, lang).startswith("candidate")]
     layer = [n for n in good if n != "ocr"]
     if layer:
@@ -134,9 +137,7 @@ def analyse(results: dict[str, dict], lang: str) -> list[str]:
 def extract_one(pdf: Path, out: Path, ocr_lang: str) -> list[str]:
     """Extract one PDF and return its section of the report."""
     results, seconds, confidence, no_text, total = {}, {}, {}, [], 0
-    methods = dict(EXTRACTORS)
-    if ocr_lang:
-        methods["ocr"] = None
+    methods = {**EXTRACTORS, "ocr": None}
     for name, extractor in methods.items():
         start = time.monotonic()
         if name == "ocr":
@@ -176,32 +177,29 @@ def extract_one(pdf: Path, out: Path, ocr_lang: str) -> list[str]:
     return report + [""]
 
 
-def extract(ocr_lang: str = "", raw_dir: Path | None = None, out_dir: Path | None = None) -> bool:
-    """Extract every PDF listed in the manifest. Returns True if all succeeded."""
-    raw_dir = raw_dir or ROOT / "data" / "raw"
-    out_dir = out_dir or ROOT / "data" / "interim" / "extraction_test"
-    manifest = raw_dir / "manifest.csv"
-    if not manifest.exists():
-        log.error("no manifest: run the acquire stage first")
-        return False
-    with manifest.open(encoding="utf-8", newline="") as handle:
-        names = list(dict.fromkeys(row["local_file"] for row in csv.DictReader(handle)))
-    if not names:
-        log.error("the manifest lists no files")
+def extract(ocr_lang: str = "") -> bool:
+    """Extract every PDF listed in the manifest. Returns True if all succeeded.
+
+    OCR always runs. Its language comes from languages.yaml unless `ocr_lang` is given.
+    """
+    rows = {row["local_file"]: row for row in read_manifest()}
+    if not rows:
+        log.error("the manifest lists no files: run the acquire stage first")
         return False
 
-    out_dir.mkdir(parents=True, exist_ok=True)
+    EXTRACT_DIR.mkdir(parents=True, exist_ok=True)
     report, ok = ["# Extraction report", ""], True
-    for name in names:
+    for name, row in rows.items():
         try:
-            report += extract_one(raw_dir / name, out_dir / Path(name).stem, ocr_lang)
+            lang = ocr_lang or language_settings(row["language"])["ocr_lang"]
+            report += extract_one(RAW_DIR / name, EXTRACT_DIR / Path(name).stem, lang)
             log.info("%s: extracted", name)
         except Exception as exc:  # one bad PDF must not stop the others
             log.error("%s: %s", name, exc)
             report += [f"## {name}", "", f"- FAILED: {exc}", ""]
             ok = False
-    (out_dir / "report.md").write_text("\n".join(report), encoding="utf-8")
-    log.info("report: %s", out_dir / "report.md")
+    (EXTRACT_DIR / "report.md").write_text("\n".join(report), encoding="utf-8")
+    log.info("report: %s", EXTRACT_DIR / "report.md")
     return ok
 
 

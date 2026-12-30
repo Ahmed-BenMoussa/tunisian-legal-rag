@@ -1,0 +1,255 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parse review</title>
+<style>
+:root{color-scheme:light dark;font-family:system-ui,sans-serif}
+header{position:sticky;top:0;background:Canvas;padding:8px;border-bottom:1px solid GrayText;display:flex;gap:8px;flex-wrap:wrap}
+.art{display:grid;grid-template-columns:2fr 1fr;gap:12px;border-bottom:3px solid GrayText;padding:10px}
+.loose{border:1px dashed GrayText;margin:4px 10px;padding:6px}
+.line{padding:2px 6px;cursor:pointer;line-height:1.8}
+.sel{background:Highlight;color:HighlightText}
+textarea,input[type=text]{width:100%;box-sizing:border-box;font:inherit}
+@media(max-width:700px){.art{grid-template-columns:1fr}}
+</style>
+<header>
+  <label>Open the 4 .jsonl files (+ changes) <input type="file" id="files" multiple accept=".jsonl"></label>
+  <select id="doc"></select>
+  <button id="undo">Undo</button>
+  <button id="save">Save all</button>
+  <span id="info"></span>
+</header>
+<main id="list"></main>
+<script>
+const KINDS = ["documents", "articles", "unassigned", "footnotes"];
+let S = null, undos = [], selected = null, code = "", current = "";
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids);
+  return e;
+};
+const button = (text, onclick, on = true) => el("button", {textContent: text, onclick, disabled: !on});
+const lines = a => a.text_raw.split("\n");
+const toJsonl = rows => rows.map(r => JSON.stringify(r)).join("\n") + (rows.length ? "\n" : "");
+
+$("files").onchange = async ev => {
+  const data = {changes: []}, names = new Set();
+  for (const f of ev.target.files) {
+    const m = f.name.match(/^(.+)\.(documents|articles|unassigned|footnotes|changes)( \(\d+\))?\.jsonl$/);
+    if (!m) return alert("Unexpected file name: " + f.name);
+    names.add(m[1]);
+    data[m[2]] = (await f.text()).split("\n").filter(l => l.trim()).map(JSON.parse);
+  }
+  const missing = KINDS.filter(k => !data[k]);
+  if (missing.length || names.size !== 1) return alert("Select the 4 files of one code. Missing: " + missing.join(", "));
+  S = data; code = [...names][0]; undos = []; current = S.documents[0]?.doc_id;
+  render();
+};
+
+function change(action, detail, fn) {
+  undos.push(JSON.stringify(S));
+  fn();
+  S.changes.push({time: new Date().toISOString(), action, ...detail});
+  selected = null;
+  render();
+}
+const where = a => ({doc_id: a.doc_id, article: a.article_label, page: a.page_start});
+
+function join(i) {
+  const a = S.articles[i], p = S.articles[i - 1];
+  change("join_with_previous", {...where(a), into: p.article_label, text: a.text_raw}, () => {
+    S.articles.splice(i, 1);
+    const q = S.articles[i - 1];
+    q.text_raw += "\n" + a.text_raw;
+    q.page_end = Math.max(q.page_end, a.page_end);
+  });
+}
+
+function split(i, at) {
+  const a = S.articles[i], rest = lines(a).slice(at).join("\n");
+  const m = lines(a)[at].match(/(?:الفصل|لفصل|فصل|المادة)\s+([^\s.\-]+)/);
+  change("split", {...where(a), text: rest}, () => {
+    const x = S.articles[i];
+    S.articles.splice(i + 1, 0, {...x, chapter_path: [...x.chapter_path],
+      article_label: m ? m[1] : x.article_label + " ?", text_raw: rest});
+    x.text_raw = lines(x).slice(0, at).join("\n");
+  });
+}
+
+function move(i, step) {           // step -1: first line up; +1: last line down
+  const a = S.articles[i], src = lines(a);
+  if (src.length < 2) return alert("Only one line left: use Join instead.");
+  const line = step < 0 ? src[0] : src[src.length - 1];
+  change(step < 0 ? "first_line_up" : "last_line_down", {...where(a), text: line}, () => {
+    const x = S.articles[i], to = S.articles[i + step], from = lines(x), dst = lines(to);
+    if (step < 0) dst.push(from.shift()); else dst.unshift(from.pop());
+    x.text_raw = from.join("\n"); to.text_raw = dst.join("\n");
+  });
+}
+
+function setAside(i, kind) {
+  const a = S.articles[i];
+  if (selected?.i !== i || lines(a).length < 2) return alert("Click a line first. An article keeps at least one.");
+  const n = selected.n, text = lines(a)[n];
+  change("line_to_" + kind, {...where(a), text}, () => {
+    const x = S.articles[i];
+    x.text_raw = lines(x).filter((_, k) => k !== n).join("\n");
+    S[kind].push({page: x.page_start, text});
+  });
+}
+
+function attach(kind, n, i, atStart) {
+  const item = S[kind][n], a = S.articles[i];
+  change(kind + "_to_article", {...where(a), text: item.text}, () => {
+    const x = S.articles[i];
+    S[kind].splice(n, 1);
+    x.text_raw = atStart ? item.text + "\n" + x.text_raw : x.text_raw + "\n" + item.text;
+    x.page_start = Math.min(x.page_start, item.page);
+    x.page_end = Math.max(x.page_end, item.page);
+  });
+}
+
+function setParents(i, value, following) {
+  const a = S.articles[i], old = JSON.stringify(a.chapter_path);
+  const next = value.split("\n").map(s => s.trim()).filter(Boolean);
+  change("set_parents", {...where(a), before: a.chapter_path, after: next, following}, () => {
+    for (let k = i; k < S.articles.length; k++) {
+      const x = S.articles[k];
+      if (k > i && (!following || x.doc_id !== a.doc_id || JSON.stringify(x.chapter_path) !== old)) break;
+      x.chapter_path = [...next];
+    }
+  });
+}
+
+// Move article i and the rest of its document into another document.
+function reassign(i, target) {
+  const a = S.articles[i], from = a.doc_id;
+  change("move_to_document", {...where(a), target}, () => {
+    if (!S.documents.some(d => d.doc_id === target)) {
+      const base = S.documents.find(d => d.doc_id === from);
+      S.documents.splice(S.documents.indexOf(base) + 1, 0, {...base, doc_id: target});
+    }
+    for (let k = i; k < S.articles.length && S.articles[k].doc_id === from; k++) S.articles[k].doc_id = target;
+    current = target;
+  });
+}
+
+function block(a, i) {
+  const same = k => S.articles[k]?.doc_id === a.doc_id;
+  const text = el("div", {dir: "rtl"}, ...lines(a).map((t, n) => {
+    const d = el("div", {className: "line", textContent: t});
+    d.onclick = () => {
+      document.querySelector(".sel")?.classList.remove("sel");
+      d.classList.add("sel"); selected = {i, n};
+    };
+    return d;
+  }));
+  const label = el("input", {type: "text", dir: "rtl", value: a.article_label, onchange: e => {
+    const value = e.target.value.trim();
+    change("set_label", {...where(a), after: value}, () => S.articles[i].article_label = value);
+  }});
+  const parents = el("textarea", {dir: "rtl", rows: 4, value: a.chapter_path.join("\n")});
+  const prevDoc = S.articles[i - 1]?.doc_id;
+  return el("section", {className: "art"}, text, el("aside", {},
+    el("b", {textContent: `pages ${a.page_start}-${a.page_end}`}), label,
+    "Parents (one per line, highest first)", parents,
+    button("Set parents", () => setParents(i, parents.value, false)),
+    button("Set for following too", () => setParents(i, parents.value, true)), el("br"),
+    button("Split at selected line", () => selected?.i === i && selected.n > 0
+      ? split(i, selected.n) : alert("Click a line (not the first) in this article.")),
+    button("Join with previous", () => join(i), same(i - 1)),
+    button("First line ↑", () => move(i, -1), same(i - 1)),
+    button("Last line ↓", () => move(i, 1), same(i + 1)), el("br"),
+    button("Line → unassigned", () => setAside(i, "unassigned")),
+    button("Line → footnote", () => setAside(i, "footnotes")), el("br"),
+    button("New document from here", () => {
+      let n = 1; while (S.documents.some(d => d.doc_id === `${a.doc_id}-${n}`)) n++;
+      reassign(i, `${a.doc_id}-${n}`);
+    }, same(i - 1)),
+    button("Merge into previous document", () => reassign(i, prevDoc), !!prevDoc && !same(i - 1))));
+}
+
+function looseBlock(item, kind, n, above, below) {
+  return el("div", {className: "loose"},
+    el("small", {textContent: `${kind}, page ${item.page}`}),
+    el("div", {dir: "rtl", textContent: item.text}),
+    button("Add to article above", () => attach(kind, n, above, false), above !== null),
+    button("Add to article below", () => attach(kind, n, below, true), below !== null));
+}
+
+function render() {
+  if (!S) return;
+  const y = scrollY;
+  if (!S.documents.some(d => d.doc_id === current)) current = S.documents[0]?.doc_id;
+  $("doc").replaceChildren(...S.documents.map(d => el("option", {value: d.doc_id,
+    textContent: `${d.doc_id} | ${d.code_name.slice(0, 50)}`, selected: d.doc_id === current})));
+  const doc = S.documents.find(d => d.doc_id === current);
+  const field = key => el("label", {}, key, el("input", {type: "text", value: doc[key] ?? "", onchange: e => {
+    const value = e.target.value.trim();
+    change("set_" + key, {doc_id: current, after: value},
+      () => S.documents.find(d => d.doc_id === current)[key] = value);
+  }}));
+  // Loose lines and footnotes have only a page number: place each after the
+  // last article starting on or before that page.
+  const extra = {};
+  for (const kind of ["unassigned", "footnotes"]) S[kind].forEach((item, n) => {
+    let at = -1;
+    S.articles.forEach((a, i) => { if (a.page_start <= item.page) at = i; });
+    (extra[at] ||= []).push({item, kind, n});
+  });
+  const out = [field("code_name"), field("version_date")];
+  const addExtra = (at, above, below) => (extra[at] || []).forEach(x =>
+    out.push(looseBlock(x.item, x.kind, x.n, above, below)));
+  if (S.articles[0]?.doc_id === current) addExtra(-1, null, 0);
+  S.articles.forEach((a, i) => {
+    if (a.doc_id !== current) return;
+    out.push(block(a, i));
+    addExtra(i, i, i + 1 < S.articles.length ? i + 1 : null);
+  });
+  $("list").replaceChildren(...out);
+  $("info").textContent = `${S.articles.length} articles, ${undos.length} unsaved edits`;
+  scrollTo(0, y);
+}
+
+$("doc").onchange = e => { current = e.target.value; selected = null; render(); scrollTo(0, 0); };
+$("undo").onclick = () => { if (undos.length) { S = JSON.parse(undos.pop()); selected = null; render(); } };
+
+function output() {
+  const docs = S.documents.filter(d => S.articles.some(a => a.doc_id === d.doc_id));
+  const seen = {}, seq = {};
+  const articles = S.articles.map(a => {
+    let id = `${a.doc_id}:${a.article_label}`;
+    seen[id] = (seen[id] || 0) + 1;
+    if (seen[id] > 1) id += `~${seen[id]}`;
+    seq[a.doc_id] = (seq[a.doc_id] || 0) + 1;
+    const name = docs.find(d => d.doc_id === a.doc_id).code_name;
+    return {...a, article_id: id, article_seq: seq[a.doc_id],
+      text_context: [name, ...a.chapter_path, a.text_raw].join("\n")};
+  });
+  const rows = {documents: docs, articles, unassigned: S.unassigned, footnotes: S.footnotes, changes: S.changes};
+  return Object.entries(rows).map(([kind, r]) => [`${code}.${kind}.jsonl`, toJsonl(r)]);
+}
+
+$("save").onclick = async () => {
+  if (!S) return;
+  const files = output();
+  try {
+    if (window.showDirectoryPicker) {   // Chrome and Edge
+      const dir = await showDirectoryPicker({mode: "readwrite"});
+      if (dir.name !== "reviewed" && !confirm(`Save into "${dir.name}"? Expected data/reviewed. Files there are replaced.`)) return;
+      for (const [name, text] of files) {
+        const w = await (await dir.getFileHandle(name, {create: true})).createWritable();
+        await w.write(text); await w.close();
+      }
+    } else {
+      for (const [name, text] of files)
+        el("a", {download: name, href: URL.createObjectURL(new Blob([text]))}).click();
+    }
+    undos = []; render(); alert("Saved 5 files.");
+  } catch (err) {
+    if (err.name !== "AbortError") alert("Save failed: " + err.message);
+  }
+};
+onbeforeunload = e => { if (undos.length) e.preventDefault(); };
+</script>

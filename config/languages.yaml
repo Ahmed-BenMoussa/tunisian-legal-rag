@@ -2,14 +2,24 @@
 active: [ar]          # change to [fr] or [ar, fr]
 languages:
   ar:
-    article_markers: ["الفصل"]          # TODO: add ordinal forms (الفصل الأول)
-    bis_suffixes: ["مكرر", "ثالثا", "رابعا"]
+    ocr_lang: ara                        # Tesseract language code
+    article_markers: ["الفصل", "فصل", "المادة"]
+    bis_suffixes: ["مكرر", "ثالثا", "رابعا", "خامسا"]
+    ordinal_first: ["الأول", "وحيد", "1"]
+    # Regular expressions used by the parser, matched per line.
+    parse:
+      cross_reference_words: ["من", "و", "أو", "إلى", "أعلاه"]   # "الفصل 5 من" is not a heading
+      candidate: '^\W{0,3}(?:الفصل|لفصل|الفصول|فصل|المادة)\s'
+      preamble: '^(?:(?:قانون|مرسوم)\s.*مؤرخ|(?:أمر|قرار)\s.*مؤرخ|\(الرائد الرسمي)'
+      closing: '^(?:وصدر|وختم)\s'
+      footnote: '^\s*(?:\(\s*(?:\*|\d)\s*\)|\)\s*\d\s*\(|0\()'
     normalize:
       strip_diacritics: true
       strip_tatweel: true
       unify_alef: true
     is_rtl: true
   fr:
+    ocr_lang: fra
     article_markers: ["Article"]
     bis_suffixes: ["bis", "ter", "quater"]
     ordinal_first: ["premier", "1er"]

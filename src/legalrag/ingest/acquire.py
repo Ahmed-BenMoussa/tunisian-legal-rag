@@ -1,4 +1,3 @@
-
 """Stage 1 of ingestion: get the source PDFs and record them in a manifest.
 
 Rules:
@@ -21,15 +20,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib import error, parse, request, robotparser
 
-import yaml
+from legalrag.config import (MANIFEST_FIELDS, RAW_DIR, load_codes,
+                             read_manifest)
 
 log = logging.getLogger(__name__)
 
-ROOT = Path(__file__).resolve().parents[3] if len(Path(__file__).resolve().parents) > 3 else Path.cwd()
-MANIFEST_FIELDS = [
-    "code_id", "language", "local_file", "source_url",
-    "sha256", "size_bytes", "acquired_at", "method",
-]
 USER_AGENT = "legalrag-student-project/0.1"
 DELAY_SECONDS = 5.0
 TIMEOUT_SECONDS = 60
@@ -38,15 +33,6 @@ MAX_BYTES = 100 * 1024 * 1024
 
 class AcquireError(Exception):
     """A problem with one document; the others are still processed."""
-
-
-def load_codes(path: Path) -> list[dict]:
-    """Read codes.yaml. Accepts `codes:` as a list or as a mapping keyed by code_id."""
-    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    codes = data.get("codes") or []
-    if isinstance(codes, dict):
-        codes = [{"code_id": key, **(value or {})} for key, value in codes.items()]
-    return codes
 
 
 def sha256_of(path: Path) -> str:
@@ -123,33 +109,27 @@ def check_pdf(path: Path) -> None:
             raise AcquireError("not a PDF (often an HTML error or landing page)")
 
 
-def read_manifest(path: Path) -> list[dict]:
-    if not path.exists() or path.stat().st_size == 0:
-        return []
-    with path.open(encoding="utf-8", newline="") as handle:
-        reader = csv.DictReader(handle)
-        if reader.fieldnames != MANIFEST_FIELDS:
-            raise ValueError(f"{path} header is {reader.fieldnames}, expected {MANIFEST_FIELDS}")
-        return list(reader)
-
-
 def append_manifest(path: Path, row: dict) -> None:
     new = not path.exists() or path.stat().st_size == 0
+    # a header saved without a final newline would merge with the first row
+    unterminated = not new and not path.read_bytes().endswith(b"\n")
     with path.open("a", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=MANIFEST_FIELDS)
+        if unterminated:
+            handle.write("\r\n")
         if new:
             writer.writeheader()
         writer.writerow(row)
 
 
 def acquire_one(entry: dict, raw_dir: Path, manifest: Path, downloader: Downloader) -> str:
-    code_id = entry.get("code_id") or entry.get("id")
+    code_id = entry.get("code_id")
     local_file = entry.get("local_file")
     url = (entry.get("source_url") or "").strip()
     if not code_id or not local_file:
         raise AcquireError("code_id and local_file are required in codes.yaml")
 
-    name = Path(local_file).name
+    name = local_file
     target = raw_dir / name
     rows = read_manifest(manifest)
     known = next((r for r in reversed(rows) if r["local_file"] == name), None)
@@ -166,7 +146,7 @@ def acquire_one(entry: dict, raw_dir: Path, manifest: Path, downloader: Download
                     "use a new local_file for a new version"
                 )
             return "unchanged"
-        method = "manual"
+        status, method = "registered", "manual"
     else:
         if known:
             raise AcquireError(f"{name} is in the manifest but missing from data/raw")
@@ -174,7 +154,7 @@ def acquire_one(entry: dict, raw_dir: Path, manifest: Path, downloader: Download
             raise AcquireError(f"no source_url, and {name} is not in data/raw")
         downloader.download(url, target)
         digest = sha256_of(target)
-        method = "download"
+        status, method = "downloaded", "download"
 
     duplicate = next((r for r in rows if r["sha256"] == digest), None)
     if duplicate:
@@ -190,24 +170,23 @@ def acquire_one(entry: dict, raw_dir: Path, manifest: Path, downloader: Download
         "acquired_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "method": method,  # for "manual", acquired_at is the registration time
     })
-    return "downloaded" if method == "download" else "registered"
+    return status
 
 
 def acquire(config_path: Path | None = None, raw_dir: Path | None = None,
             delay: float = DELAY_SECONDS) -> bool:
     """Acquire every code in the config. Returns True only if all succeeded."""
-    config_path = config_path or ROOT / "config" / "codes.yaml"
-    raw_dir = raw_dir or ROOT / "data" / "raw"
+    raw_dir = raw_dir or RAW_DIR
     codes = load_codes(config_path)
     if not codes:
-        log.error("no codes found in %s", config_path)
+        log.error("no codes found in codes.yaml")
         return False
 
     raw_dir.mkdir(parents=True, exist_ok=True)
     downloader = Downloader(delay)
     ok = True
     for entry in codes:
-        label = entry.get("code_id") or entry.get("id") or "?"
+        label = entry.get("code_id") or "?"
         try:
             status = acquire_one(entry, raw_dir, raw_dir / "manifest.csv", downloader)
             log.info("%s: %s", label, status)
