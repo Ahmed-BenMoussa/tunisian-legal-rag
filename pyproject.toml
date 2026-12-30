@@ -1,0 +1,38 @@
+[project]
+name = "legalrag"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [          # needed by every command
+    "pyyaml",
+    "typer",
+]
+
+[project.optional-dependencies]
+# ingest stages
+acquire  = []             # standard library + core only
+ocr      = ["pytesseract>=0.3.13", "pillow"]   # Tesseract itself is installed separately
+extract  = ["pymupdf", "pdfplumber", "qalam==0.1.3", "legalrag[ocr]"]   # OCR is on by default
+parse    = []
+validate = []
+ingest   = ["legalrag[acquire,extract,parse,validate]"]
+
+# indexing
+bm25     = ["rank-bm25"]  # not needed if you choose SQLite FTS5
+vectors  = ["sentence-transformers"]   # add your vector store once chosen
+index    = ["legalrag[bm25,vectors]"]
+
+# answering
+llm      = ["anthropic", "ollama"]
+query    = ["legalrag[index,llm]"]
+
+dev      = ["pytest"]
+all      = ["legalrag[ingest,query,dev]"]
+
+[project.scripts]
+legalrag = "legalrag.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
