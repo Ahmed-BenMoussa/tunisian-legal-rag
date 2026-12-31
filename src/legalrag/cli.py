@@ -13,7 +13,7 @@ app = typer.Typer(help="Tunisian legal RAG")
 
 @app.command()
 def ingest(stage: str = typer.Argument("all"), ocr_lang: str = ""):
-    """Run ingestion stage: acquire|extract|parse (validate and all: not yet)."""
+    """Run ingestion stage: acquire|extract|parse|validate (all: not yet)."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     # Imports are local so that each stage only needs its own dependencies.
     if stage == "acquire":
@@ -25,6 +25,9 @@ def ingest(stage: str = typer.Argument("all"), ocr_lang: str = ""):
     elif stage == "parse":
         from legalrag.ingest.parse import parse
         ok = parse()
+    elif stage == "validate":
+        from legalrag.ingest.validate import validate
+        ok = validate()
     else:
         raise NotImplementedError
     if not ok:

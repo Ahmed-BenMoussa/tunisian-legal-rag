@@ -17,14 +17,14 @@ Two pipelines that share only the stores.
 | cut (optional, `scripts/cut_pdf.py`) | a PDF, original saved in `data/original/` | the same file in `data/raw/`, new hash in the manifest | implemented |
 | extract | manifest, `config/languages.yaml` | `data/interim/extraction_test/` | implemented |
 | parse | OCR pages, `config/languages.yaml`, `config/corrections.csv` (optional) | `data/processed/` | implemented |
-| validate | `data/processed/` | `quality_report.md` | planned |
+| validate | `data/reviewed/`, else `data/processed/` | `data/processed/quality_report.md` | implemented |
 
 - **acquire** downloads or registers each PDF and records its hash and size.
 - **extract** saves per-page text from PyMuPDF, pdfplumber, qalam and Tesseract,
   with a comparison in `report.md`. Only the OCR text goes further.
 - **parse** writes articles, footnotes and unassigned text as JSONL, plus
   `parse_report.md`.
-- **validate** will check gaps, duplicates, lengths and cross-references.
+- **validate** checks gaps, duplicates, lengths and cross-references.
   It never fixes data silently.
 
 ## Parsed records
@@ -60,4 +60,4 @@ Target tables:
 every query logged as JSONL.
 
 ## Command line
-`legalrag ingest acquire|extract|parse`. Other commands are not implemented.
+`legalrag ingest acquire|extract|parse|validate`. Other commands are not implemented.
