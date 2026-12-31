@@ -35,9 +35,14 @@ def ingest(stage: str = typer.Argument("all"), ocr_lang: str = ""):
 
 
 @app.command()
-def index(kind: str = "all"):
-    """Build indexes: bm25|vectors|all."""
-    raise NotImplementedError
+def index(kind: str = typer.Argument("all")):
+    """Build: db (bm25, vectors and all: not yet)."""
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    if kind != "db":
+        raise NotImplementedError
+    from legalrag.db import build_db
+    if not build_db():
+        raise typer.Exit(code=1)
 
 
 @app.command()

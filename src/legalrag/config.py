@@ -13,6 +13,7 @@ INTERIM_DIR = ROOT / "data" / "interim"
 EXTRACT_DIR = INTERIM_DIR / "extraction_test"
 ORIGINAL_DIR = ROOT / "data" / "original"   # untouched PDFs, kept before cutting
 PROCESSED_DIR = ROOT / "data" / "processed"
+REVIEWED_DIR = ROOT / "data" / "reviewed"
 
 MANIFEST_FIELDS = [
     "code_id", "language", "local_file", "source_url",
@@ -40,6 +41,21 @@ def language_settings(language: str = "") -> dict:
     """Settings of one language; defaults to the first active language."""
     data = load_yaml("languages.yaml")
     return data["languages"][language or data["active"][0]]
+
+
+def data_file(code_id: str, kind: str) -> Path:
+    """The reviewed JSONL file if there is one, otherwise the parser's output."""
+    name = f"{code_id}.{kind}.jsonl"
+    reviewed = REVIEWED_DIR / name
+    return reviewed if reviewed.exists() else PROCESSED_DIR / name
+
+
+def split_max_chars() -> int:
+    """`split.max_chars` from the thresholds file; 1500 if not set."""
+    for name in ("thresholds.yaml", "threshold.yaml"):
+        if (CONFIG_DIR / name).exists():
+            return (load_yaml(name).get("split") or {}).get("max_chars", 1500)
+    return 1500
 
 
 def read_manifest(path: Path | None = None) -> list[dict]:

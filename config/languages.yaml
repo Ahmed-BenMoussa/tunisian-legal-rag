@@ -17,6 +17,7 @@ languages:
       strip_diacritics: true
       strip_tatweel: true
       unify_alef: true
+      unify_alef_maqsura: true
     is_rtl: true
   fr:
     ocr_lang: fra

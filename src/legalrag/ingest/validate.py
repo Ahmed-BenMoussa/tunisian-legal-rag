@@ -9,11 +9,11 @@ import logging
 import re
 import sys
 
-from legalrag.config import CONFIG_DIR, PROCESSED_DIR, ROOT, language_settings, load_codes, load_yaml
+from legalrag.config import (CONFIG_DIR, PROCESSED_DIR, ROOT, data_file, language_settings,
+                             load_codes, load_yaml)
 from legalrag.ingest.xrefs import find_references
 
 log = logging.getLogger(__name__)
-REVIEWED_DIR = ROOT / "data" / "reviewed"
 DEFAULTS = {"min_chars": 25, "max_chars": 1500, "max_heading_chars": 150}
 
 
@@ -85,10 +85,7 @@ def validate() -> bool:
     """Write quality_report.md. Returns False if there are errors or missing files."""
     report, ok = ["# Quality report", ""], True
     for code in load_codes():
-        name = f"{code['code_id']}.articles.jsonl"
-        path = REVIEWED_DIR / name
-        if not path.exists():
-            path = PROCESSED_DIR / name
+        path = data_file(code["code_id"], "articles")
         if not path.exists():
             log.error("%s: no articles, run `legalrag ingest parse`", code["code_id"])
             ok = False

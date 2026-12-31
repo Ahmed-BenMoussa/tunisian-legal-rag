@@ -27,9 +27,12 @@ Recorded 2026-12-25. Add a new row when a choice changes; do not erase history.
 | Fix OCR errors only through `config/corrections.csv` | No silent fixes | Check against the page image |
 | Parsing markers and OCR language in `config/languages.yaml` | One source per language | `parse_rules.yaml` and `ocr.yaml` removed |
 | Ids: `code:language:section` and `...:label` | Needed before the database | A repeated label gets `~2`; ids can change when parsing changes |
+
 | Two groups: heading keywords (`headings.yaml`) and article markers (`languages.yaml`); no fixed levels | Heading order differs between codes | A new heading replaces its own kind and keeps the parents (`keep_parents`); check the heading tree |
 | One chunk per article; `text_context` adds code name and headings | Context for search, exact text for quoting | Embed `text_context`, cite `text_raw` |
-| Manual review of all parse outputs with `scripts/review.html`, saved in `data/reviewed/` with a change log | Parsing faults are easier to fix by eye | Indexing must read `data/reviewed/` first; re-parsing does not update it |
+
+| Parts of long articles go in a `chunks` table, not `parent_id` rows | Articles stay whole for quoting | A search hit on any chunk returns its article |
+| Split above 1500 characters, at items or sentence ends | Embedding models truncate long input | Revisit with the chosen model's token limit |
 
 ## Cut commands
 None recorded yet.
