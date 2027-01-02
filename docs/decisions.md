@@ -40,7 +40,7 @@ None recorded yet.
 ## Open
 - Embedding model and reranker (benchmark on the evaluation set).
 - Vector store: Qdrant, LanceDB or Chroma.
-- Keyword index: SQLite FTS5 or rank-bm25.
+- (Decided) Keyword index: SQLite FTS5, with our own light Arabic stemming.
 - Generation backend: Ollama or API.
 - Checking the automatic document titles of annexed laws.
 

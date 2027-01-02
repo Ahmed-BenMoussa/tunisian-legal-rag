@@ -18,6 +18,7 @@ languages:
       strip_tatweel: true
       unify_alef: true
       unify_alef_maqsura: true
+      light_stemming: true               # keyword index only
     is_rtl: true
   fr:
     ocr_lang: fra

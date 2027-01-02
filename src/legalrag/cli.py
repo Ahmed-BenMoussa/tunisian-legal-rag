@@ -1,6 +1,7 @@
 """Typer CLI: legalrag ingest|index|search|ask|test."""
 
 import logging
+import sqlite3
 import subprocess
 import sys
 
@@ -36,19 +37,36 @@ def ingest(stage: str = typer.Argument("all"), ocr_lang: str = ""):
 
 @app.command()
 def index(kind: str = typer.Argument("all")):
-    """Build: db (bm25, vectors and all: not yet)."""
+    """Build: db | bm25 | all (db then bm25). Vectors: not yet."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    if kind != "db":
+    if kind not in ("db", "bm25", "all"):
         raise NotImplementedError
     from legalrag.db import build_db
-    if not build_db():
+    from legalrag.index.build_bm25 import build_bm25
+    steps = {"db": [build_db], "bm25": [build_bm25], "all": [build_db, build_bm25]}[kind]
+    if not all([step() for step in steps]):
         raise typer.Exit(code=1)
 
 
 @app.command()
-def search(query: str, k: int = 5):
+def search(query: str, k: int = typer.Option(5, "--k", "-k", help="number of results")):
     """Retrieval only, no LLM. Prints code, article, score."""
-    raise NotImplementedError
+    from legalrag.db import DB_PATH
+    from legalrag.query.retrieve import search as find
+    if not DB_PATH.exists():
+        typer.echo("no database: run `legalrag index` first")
+        raise typer.Exit(code=1)
+    connection = sqlite3.connect(DB_PATH)
+    try:
+        results = find(connection, query, k)
+    finally:
+        connection.close()
+    if not results:
+        typer.echo("not found in the corpus")
+    for r in results:
+        typer.echo(f"{r['score']:6.2f}  {r['code_name'][:40]} | {r['article_label']} "
+                   f"(page {r['page']})")
+        typer.echo("        " + " ".join(r["text_raw"].split())[:150])
 
 
 @app.command()

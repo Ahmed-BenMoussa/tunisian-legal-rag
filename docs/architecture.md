@@ -34,9 +34,9 @@ for embedding; `text_raw` is what gets quoted. Headings are configured per code 
 `config/headings.yaml`. `text_norm` stays empty until indexing.
 
 ## Stores
+- BM25 (SQLite FTS5, implemented): normalized, lightly stemmed chunks.
 - SQLite (`data/processed/legalrag.db`, implemented): tables `documents`, `articles`
   and `chunks`. Long articles have several chunks that share one `article_id`.
-- BM25 keyword index over normalized text.
 - Vector index with multilingual embeddings.
 - Both indexes store only `article_id`.
 
