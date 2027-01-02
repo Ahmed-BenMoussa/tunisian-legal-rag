@@ -65,7 +65,7 @@ def search(query: str, k: int = typer.Option(5, "--k", "-k", help="number of res
         typer.echo("not found in the corpus")
     for r in results:
         typer.echo(f"{r['score']:6.2f}  {r['code_name'][:40]} | {r['article_label']} "
-                   f"(page {r['page']})")
+                   f"(page {r['page']})  [{r['article_id']}]")
         typer.echo("        " + " ".join(r["text_raw"].split())[:150])
 
 

@@ -1,1 +1,64 @@
 id,question,language,expected_code,expected_articles,category,answerable
+q01,خطبت فتاة وانفسخت الخطبة، هل أسترجع الهدايا التي قدمتها لها؟,ar,personal_status,s01:2,direct,true
+q02,ابنتي عمرها ستة عشر عاما وتريد الزواج، هل هذا ممكن؟,ar,personal_status,s01:5,direct,true
+q03,رجل متزوج يريد أن يتزوج امرأة ثانية، ماذا ينتظره؟,ar,personal_status,s01:18,direct,true
+q04,لم أدفع المهر بعد، هل يحق لي أن أجبر زوجتي على الدخول؟,ar,personal_status,s01:13,direct,true
+q05,طلقت زوجتي قبل الدخول، كم يجب أن أعطيها من المهر؟,ar,personal_status,s01:33,direct,true
+q06,طلقت زوجتي ثلاث مرات، هل أستطيع الرجوع إليها؟,ar,personal_status,s01:19,direct,true
+q07,أرضعتني امرأة وأنا صغير، هل يمكنني الزواج من ابنتها؟,ar,personal_status,s01:17,direct,true
+q08,زوجي لا يريد الطلاق وأنا أريده، في أي حالات تحكم المحكمة بالطلاق؟,ar,personal_status,s01:31,direct,true
+q09,هل يمكن للقاضي أن يطلقنا دون أن يحاول الصلح بيننا؟,ar,personal_status,s01:32,direct,true
+q10,مات زوجي منذ شهرين، متى يجوز لي أن أتزوج من جديد؟,ar,personal_status,s01:35,direct,true
+q11,لم ينفق علي زوجي منذ سنوات، هل سقط حقي؟,ar,personal_status,s01:42,direct,true
+q12,ابني يدرس في الجامعة وعمره اثنان وعشرون عاما، هل ما زلت ملزما بالإنفاق عليه؟,ar,personal_status,s01:46,direct,true
+q13,ما الذي يجب أن يتوفر في الشخص حتى يربي الأطفال بعد الطلاق؟,ar,personal_status,s01:58,direct,true
+q14,توفي زوجي، من يتكفل بتربية أولادنا؟,ar,personal_status,s01:67,direct,true
+q15,طليقتي تريد الانتقال مع ابننا إلى مدينة بعيدة جدا، ماذا يترتب على ذلك؟,ar,personal_status,s01:61,direct,true
+q16,ابني يعيش مع أمه بعد الطلاق، من يدفع مصاريف تنقله عندما أطلب رؤيته؟,ar,personal_status,s01:66,direct,true
+q17,ابني مات وترك طفلا يعيش مع أمه، هل يحق لي كجدة أن أرى حفيدي؟,ar,personal_status,s01:66 مكرر,direct,true
+q18,وجدت رضيعا متروكا وأخذته لأربيه، من ينفق عليه؟,ar,personal_status,s01:77,direct,true
+q19,شاب قتل أباه عمدا، هل يأخذ نصيبه من التركة؟,ar,personal_status,s01:88,direct,true
+q20,توفي زوجي وعندنا أولاد، ما هو نصيبي من الميراث؟,ar,personal_status,s01:102,direct,true
+q21,وعدني عمي بأن يهديني سيارة ثم مات قبل أن يسلمها لي، هل هي لي؟,ar,personal_status,s01:201,direct,true
+q22,زوجي اختفى منذ سنوات، متى تبدأ عدتي وكم تدوم؟,ar,personal_status,s01:36|s01:35,cross_reference,true
+q23,أخي اختفى ولا نعرف عنه شيئا، كيف يحكم بأنه مفقود؟,ar,personal_status,s01:82|s01:83,multi_article,true
+q24,متى يصبح الشاب قادرا على التصرف في أمواله بنفسه؟,ar,personal_status,s01:153|s01:157,multi_article,true
+q25,من له الحق في زيارة الطفل الذي انفصل أبواه أو مات أحدهما؟,ar,personal_status,s01:66|s01:66 مكرر,multi_article,true
+q26,أعمل دون عقد مكتوب، هل أعتبر أجيرا وكيف أثبت ذلك؟,ar,labour,s01:6,direct,true
+q27,أريد الاستقالة من عملي، كم من الوقت قبلها يجب أن أعلم صاحب الشغل؟,ar,labour,s01:14 مكرر,direct,true
+q28,طردني المدير دون أن يذكر أي سبب، هل هذا قانوني؟,ar,labour,s01:14 ثالثا,direct,true
+q29,ما هي التصرفات التي تجعل طرد العامل مبررا؟,ar,labour,s01:14 رابعا,direct,true
+q30,كم يمكن أن أحصل عليه من تعويض إذا طردت ظلما بعد عشر سنوات خدمة؟,ar,labour,s01:23 مكرر,direct,true
+q31,بعد سنوات من العمل تم تسريحي، هل أستحق مبلغا عن مدة خدمتي؟,ar,labour,s01:22,direct,true
+q32,كم ساعة على الأكثر يمكن أن يشغلني صاحب العمل في الأسبوع؟,ar,labour,s01:79,direct,true
+q33,أبقى في الشركة بعد انتهاء الدوام، كيف تحسب أجرة تلك الساعات؟,ar,labour,s01:90,direct,true
+q34,هل لي الحق في عطلة سنوية مدفوعة؟,ar,labour,s01:112,direct,true
+q35,أنا مريض منذ مدة، هل يمكن لصاحب العمل أن ينهي عقدي بسبب ذلك؟,ar,labour,s01:20,direct,true
+q36,أنا حامل وأعمل في شركة، ما هي العطلة التي أستحقها عند الإنجاب؟,ar,labour,s01:64,direct,true
+q37,استدعيت للتجنيد وتركت عملي، هل يمكنني العودة إليه بعد انتهاء الخدمة؟,ar,labour,s01:8,direct,true
+q38,في مؤسستنا خمسون عاملا، هل يجب أن يكون هناك هيكل يمثلنا لدى الإدارة؟,ar,labour,s01:157,direct,true
+q39,لدي خلاف مع مشغلي حول مستحقاتي، أي محكمة أتوجه إليها؟,ar,labour,s01:183,direct,true
+q40,نريد تكوين نقابة في مهنتنا، هل نحتاج إلى إذن؟,ar,labour,s01:242,direct,true
+q41,قررنا الدخول في إضراب، ماذا يجب علينا أن نفعل قبل ذلك؟,ar,labour,s01:376 مكرر,direct,true
+q42,الشركة تمر بأزمة مالية وتريد تسريح عدد من العمال، ما الإجراء المطلوب منها؟,ar,labour,s01:21,direct,true
+q43,فسخ المشغل عقدي بصفة ظالمة، ماذا يمكنني أن أطالب به؟,ar,labour,s01:23|s01:23 مكرر,multi_article,true
+q44,هل يجوز تشغيل قاصر عمره سبعة عشر عاما في الليل؟,ar,labour,s01:66|s01:67,multi_article,true
+q45,طفل عمره ثلاثة عشر عاما، هل يمكن تشغيله في محل تجاري؟,ar,labour,s01:56,wrong_code_trap,true
+q46,إلى أي سن يعتبر الشخص طفلا أمام القانون؟,ar,child_protection,s01:3,direct,true
+q47,على أي أساس تقرر المحكمة ما هو أحسن للطفل؟,ar,child_protection,s01:4,direct,true
+q48,أسمع جاري يضرب ابنه كل يوم، هل أنا ملزم بالتبليغ؟,ar,child_protection,s01:31,direct,true
+q49,إذا بلغت عن طفل معنف، هل ستعرف عائلته أنني من بلغ؟,ar,child_protection,s01:34,direct,true
+q50,من هو المسؤول في الولاية الذي يتدخل لحماية الأطفال؟,ar,child_protection,s01:28,direct,true
+q51,طفل عمره عشر سنوات كسر سيارة عمدا، هل يمكن تتبعه جزائيا؟,ar,child_protection,s01:68,direct,true
+q52,ابني عمره أربعة عشر عاما ومتهم بسرقة بسيطة، هل يمكن حبسه قبل المحاكمة؟,ar,child_protection,s01:94,direct,true
+q53,هل يمكن أخذ طفل من والديه ووضعه في مكان آخر؟,ar,child_protection,s01:8,direct,true
+q54,متى يقال إن الطفل في خطر، ومن يتأكد من ذلك؟,ar,child_protection,s01:20|s01:35,cross_reference,true
+q55,طفل يعيش بعيدا عن أبيه، هل له الحق في البقاء على اتصال به؟,ar,child_protection,s01:11,wrong_code_trap,true
+q56,كم السرعة القصوى المسموح بها داخل المدينة؟,ar,,,unanswerable,false
+q57,ما هي نسبة الضريبة على دخلي السنوي؟,ar,,,unanswerable,false
+q58,صاحب المنزل يريد إخراجي قبل نهاية عقد الكراء، ماذا أفعل؟,ar,,,unanswerable,false
+q59,كيف أؤسس شركة ذات مسؤولية محدودة؟,ar,,,unanswerable,false
+q60,ما هي عقوبة إصدار شيك دون رصيد؟,ar,,,unanswerable,false
+q61,كم يبلغ عمر الناخب في الانتخابات التشريعية؟,ar,,,unanswerable,false
+q62,كيف أسجل براءة اختراع؟,ar,,,unanswerable,false
+q63,ما هي شروط الحصول على رخصة بناء؟,ar,,,unanswerable,false

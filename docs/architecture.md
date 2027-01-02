@@ -56,9 +56,10 @@ Target tables:
    with a disclaimer.
 5. Verify in code: cited ids are in the context; abstain below a score threshold.
 
-## Evaluation (planned)
-`eval/questions.csv`; recall@1/3/5, MRR, citation and abstention accuracy;
-every query logged as JSONL.
+## Evaluation
+`python eval/run_eval.py` (implemented) scores `eval/questions.csv` with recall@1/3/5
+and MRR, by code and category, and logs traces in `eval/reports/`. Citation and
+abstention accuracy are planned.
 
 ## Command line
 `legalrag ingest acquire|extract|parse|validate`. Other commands are not implemented.
